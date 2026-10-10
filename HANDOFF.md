@@ -56,7 +56,7 @@ against the short? (docs silent; we assume NOT) — needs a tiny real position, 
 user's actual fee tier/discounts in their account. Also confirm the Unit-wrapped spot assets' redemption/bridge risk.
 
 **P3 — next research idea (pre-register first):** candidates in `research/research_log.md` → equity-style perps vs crypto perps
-(HIP-3 markets; screenshot strategy #3, *not examined at all yet*), cross-venue funding/price gaps, less-liquid tokens below the
+(HIP-3 markets; screenshot strategy #3 = "RWA Perpetuals: TradFi equities vs digital perps", details in research_log Next candidates; image at gitignored data/refs/strategies_screenshot.webp; *not examined yet* — start with a read-only feasibility check of HIP-3 markets), cross-venue funding/price gaps, less-liquid tokens below the
 $15M gate, L2 microstructure with maker-only execution (note: public `l2Book` feed is ~5.4 s resolution; for sub-second work use the
 `bbo`/trades feeds or node data — check before promising anything).
 
