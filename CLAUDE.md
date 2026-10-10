@@ -41,6 +41,11 @@ business around the skill): pre-registered hypotheses, realistic costs, tamper-e
   don't have, tell the user exactly what to run — don't ask for the credentials. Pushing the registry head hash externally also
   strengthens the evidence timestamps.
 
+## Environment facts about the user
+- Always behind a VPN (needed to reach Claude); its exit IP rotates, which breaks the one-address SSH allow-list. Never advise
+  disconnecting the VPN. If SSH fails, have the user run `aws login` then `./scripts/allow_my_ip.sh`.
+- Timezone HKT (UTC+8) — translate UTC times for them.
+
 ## Quick commands
 ```
 .venv/bin/python -m unittest tests.test_core                    # run tests

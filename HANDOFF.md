@@ -20,8 +20,13 @@ default route and the route to the server both used the tunnel interface `utun6`
 the SSH firewall rule allows. The security group (SSH from one /32) therefore never saw an allowed address. Same root cause
 may also explain the earlier intermittent websocket drops on the Mac (`ConnectionClosedError(None,None,None)` shortly after
 connecting) — plausible but unproven. The services were `active` with no problems at 2026-10-09 18:22 UTC (checked while the
-VPN was off). Fix: the user disconnects the VPN (or split-tunnels Terminal/Claude/ssh) — do not change their network settings
-yourself — then re-run the checks below. Prefer a non-IP-based access path later (EC2 Instance Connect / SSM Session Manager).
+VPN was off). **The user MUST keep the VPN on** (they cannot reach Claude without it) — never tell them to disconnect it. The earlier successful
+SSH most likely used a *different VPN exit address* that the one-address firewall rule happened to allow; exit addresses rotate
+between VPN sessions, so the allow-list breaks repeatedly. Fix now: the user runs `aws login`, then `./scripts/allow_my_ip.sh`
+(replaces the allow-list with their current exit address; user-run because it changes access settings). Fix properly: stop
+depending on IP allow-listing — SSM Session Manager (attach AmazonSSMManagedInstanceCore to the instance role, install
+`session-manager-plugin`, use an SSH ProxyCommand over `aws ssm start-session` so existing scripts keep working, then close
+port 22 entirely). Propose it to the user and provide the steps; they run the IAM change.
 
 ## 2. Do this first (checklist)
 1. Ask the user to run `aws login` (browser sign-in; you must not do it). Then read-only: `aws ec2 describe-instances`,
@@ -30,9 +35,8 @@ yourself — then re-run the checks below. Prefer a non-IP-based access path lat
 2. Run `./scripts/check_server.sh`. Confirm: both services `active`; chain integrity OK; **the 2026-10-10 00:05 UTC daily
    decision was recorded** (`_meta.delay_after_0005_s` near 0) and the three pairs are still held (or exited per rules);
    `feed_error` / `stale_books` / `margin_warning` counts; the next decision is 2026-10-11 00:05 UTC.
-3. If access is blocked by the IP allow-list, give the user the command to add their current IP (do not run it yourself):
-   `aws ec2 authorize-security-group-ingress --group-name hl-recorder-sg --protocol tcp --port 22 --cidr <NEW_IP>/32 --region ap-northeast-1`
-   Longer term, prefer a method that doesn't depend on a home IP (EC2 Instance Connect or SSM Session Manager).
+3. If SSH is blocked (VPN exit address changed), have the user run `./scripts/allow_my_ip.sh` (after `aws login`). Do not run it
+   yourself. Longer term: SSM Session Manager (see §1).
 4. If the instance is wedged (memory), the services restart themselves (`Restart=always`) and the shadow run **resumes from
    its log** — no data/evidence loss as long as the log files on disk and in S3 are intact. Disclose any downtime >6 h
    in `research/research_log.md` (the pre-registration requires it).
@@ -71,7 +75,7 @@ perp-margin top-up logic if the strategy ever goes live; consider moving to a no
 - Their timezone is in `.env.local` (`USER_TZ`); translate UTC times for them.
 
 ## 5. Troubleshooting access
-- **First check for a VPN:** `route -n get <host> | grep interface` (a `utun*` interface = tunnel), `scutil --nc list`
+- **The user is ALWAYS on a VPN (needed to reach Claude).** Don't suggest turning it off. If SSH fails: **check the exit address:** `route -n get <host> | grep interface` (a `utun*` interface = tunnel), `scutil --nc list`
   (shows Connected VPNs), `curl -s https://checkip.amazonaws.com` (does the egress IP match the allowed one?). A VPN exit IP is
   not on the SSH allow-list and VPN clients can also produce "banner exchange timeout"/"reset" instead of a clean connect timeout.
 - Symptom: SSH `Connection timed out` at connect → firewall allow-list doesn't match the user's current IP.
