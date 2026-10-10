@@ -21,7 +21,8 @@ timestamps).
 | 10-10 | Verified Hyperliquid fees (spot 7 / perp 4.5 bps taker) and margin rules; built margin monitor | Liquidation ≈ +48% BTC / +47% ETH / +43% HYPE at the pre-registered 2x |
 | 10-10 | Fixed DEV-01 bug; deployed via `session_resume`; added shadow-log S3 backup | `armed_day` present in live decision records (fixed code running) |
 | 10-10 13:20 | Attempted post-00:05-UTC check: SSH failed, AWS session expired | Cause found 13:40: ProtonVPN tunnel changed the egress IP, which the SSH firewall rule doesn't allow. **Server status still unverified** — see HANDOFF.md |
-| 10-10 | Handoff docs, git init | this file |
+| 10-10 13:45 | `aws login` + `allow_my_ip.sh` by the user; server verified | Up 21 h, decision fired on time, pairs held, chain intact, S3 fresh (OPS-LOG) |
+| 10-10 | Handoff docs, git init, pushed to the public repo | this file |
 
 ## Findings in one table
 | Idea | Verdict | Why |
@@ -72,10 +73,10 @@ data/              (gitignored) candles, funding, recorded L2, shadow logs
 ```
 
 ## Known issues / open items
-- Server health unverified since 2026-10-09 18:22 UTC (see HANDOFF.md §1–2).
+- None blocking. Server verified 2026-10-10 13:45 UTC; re-verify each session (HANDOFF.md §2).
 - Spot-as-perp-collateral / margin netting unverified (assumed *not* to count). Unit-wrapped asset risk unhedged.
 - No scorer yet for S1–S5 (`scripts/tearsheet.py` to be written — HANDOFF P1).
-- Intermittent websocket drops seen on the dev Mac; cause undetermined but a VPN (ProtonVPN, found connected 2026-10-10) is the leading suspect; mitigations in place (reconnect, stale-book guard, logging).
-- SSH access depends on an IP allow-list that the user's changing IP may break (HANDOFF §5).
+- Websocket drops: on the dev Mac (VPN possible factor, unproven) and on the server (exchange 502 episode, routine 3 h 'Expired' rotations); mitigations in place and working (reconnect, 30 s stale-book guard, feed_error logging).
+- SSH access depends on a one-address allow-list that the user's rotating VPN exit address breaks; stop-gap `scripts/allow_my_ip.sh`, durable fix = SSM Session Manager (HANDOFF §1).
 - Python deps are unpinned (`requirements.txt`); consider pinning before long-term runs.
 - AWS free-plan credit ($100, ~$20/mo at current size) ends ≈ April 2027 — download the S3 data before then.

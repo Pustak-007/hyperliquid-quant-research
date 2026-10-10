@@ -11,25 +11,21 @@ Update this file at the end of every working session: *state → what changed �
 | Order-book recorder | Running on EC2 since 2026-10-10; 17 perps + 4 spot pairs; ~1 snapshot / 5.4 s per market (exchange feed limit) | `~/recorder.log` on the box |
 | Backups | Hourly cron syncs `data/l2`, `data/hist`, `data/shadow` to a private S3 bucket (shadow sync added 2026-10-10) | `.env.local` for bucket |
 | Tests | 29 passing (`tests/test_core.py`) | run them |
-| Git | Initialised 2026-10-10; remote is **public** (see CLAUDE.md) | `git log` |
+| Git | Initialised 2026-10-10; pushed to the **public** remote; keep committing + pushing (CLAUDE.md) | `git log`, `git status -sb` |
 
-**⚠ Server status is still UNVERIFIED, but the access failure is now explained.** At ~13:20 UTC on 2026-10-10 SSH to the box
-failed (`Connection timed out during banner exchange` / `kex_exchange_identification … reset`, TCP port 22 "open") and the
-`aws login` session had expired. **Diagnosis (13:40 UTC, strong evidence):** *ProtonVPN was connected on the user's Mac*; the
-default route and the route to the server both used the tunnel interface `utun6`, and the egress IP differed from the home IP
-the SSH firewall rule allows. The security group (SSH from one /32) therefore never saw an allowed address. Same root cause
-may also explain the earlier intermittent websocket drops on the Mac (`ConnectionClosedError(None,None,None)` shortly after
-connecting) — plausible but unproven. The services were `active` with no problems at 2026-10-09 18:22 UTC (checked while the
-VPN was off). **The user MUST keep the VPN on** (they cannot reach Claude without it) — never tell them to disconnect it. The earlier successful
-SSH most likely used a *different VPN exit address* that the one-address firewall rule happened to allow; exit addresses rotate
-between VPN sessions, so the allow-list breaks repeatedly. Fix now: the user runs `aws login`, then `./scripts/allow_my_ip.sh`
-(replaces the allow-list with their current exit address; user-run because it changes access settings). Fix properly: stop
-depending on IP allow-listing — SSM Session Manager (attach AmazonSSMManagedInstanceCore to the instance role, install
-`session-manager-plugin`, use an SSH ProxyCommand over `aws ssm start-session` so existing scripts keep working, then close
-port 22 entirely). Propose it to the user and provide the steps; they run the IAM change.
+**Server verified 2026-10-10 13:45 UTC** (after the user ran `aws login` and `scripts/allow_my_ip.sh`): up ~21 h, load ~0, memory
+560/1905 MB used; `hl-shadow` and `hl-recorder` active; chain intact; the 2026-10-10 00:05 UTC decision fired on time (1.8 s) and the three
+pairs are held; shadow log synced to S3 hourly. See `research/research_log.md` OPS-LOG for the feed-error episode (exchange 502s, guard worked).
+
+**Why the first check failed (resolved):** the user is behind a VPN (needed to reach Claude) whose exit address rotates; the SSH security
+group allowed one fixed address, so SSH silently failed after the exit address changed (symptoms: banner-exchange timeout / reset).
+Fix now: user runs `aws login` then `./scripts/allow_my_ip.sh` (user-run; it edits access settings) whenever SSH stops working. **Never tell
+the user to disconnect the VPN.** Durable fix (proposed, not built): SSM Session Manager — attach AmazonSSMManagedInstanceCore to the
+instance role, install `session-manager-plugin`, SSH via ProxyCommand over `aws ssm start-session`, then close port 22. The earlier
+suspicion that the VPN caused the websocket drops on the Mac is **weakened**: the server (no VPN) also sees exchange-side 502s/expiries.
 
 ## 2. Do this first (checklist)
-1. Ask the user to run `aws login` (browser sign-in; you must not do it). Then read-only: `aws ec2 describe-instances`,
+1. (Server was verified OK at 13:45 UTC on 2026-10-10; repeat this checklist at the start of each session.) Ask the user to run `aws login` (browser sign-in; you must not do it). Then read-only: `aws ec2 describe-instances`,
    `aws ec2 describe-instance-status`, `aws ec2 describe-security-groups --group-names hl-recorder-sg`,
    `aws s3 ls s3://$HL_BUCKET/shadow/` (is the shadow-log backup still advancing?).
 2. Run `./scripts/check_server.sh`. Confirm: both services `active`; chain integrity OK; **the 2026-10-10 00:05 UTC daily

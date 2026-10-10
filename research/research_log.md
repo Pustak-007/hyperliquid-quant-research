@@ -49,6 +49,16 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - Forward period not started (start with deploy/start_shadow.sh).
 - Variant count unchanged by this entry except +1 pre-registered config.
 
+## OPS-LOG  Forward-period operational record (append here; disclose gaps > 6 h per the pre-registration)
+- 2026-10-10 00:05 UTC: first daily decision under the fixed code fired 1.8 s after 00:05; all three pairs held
+  (F14 APR: BTC 8.7%, ETH 9.9%, HYPE 8.0%; F3 positive). Verified at 13:45 UTC: services active, chain intact (36,391 records), S3 backup fresh.
+- 2026-10-10 ~08:17-08:19 UTC: exchange websocket gateway returned HTTP 502 for ~2 min (37 feed_error records); the stale-book guard
+  paused all decisions (longest gap 78 s, 2 stale_books records), then the feed recovered. No trades were made on stale books.
+- 2026-10-09 18:07 -> 2026-10-10 13:45: 5 routine "Expired" (code 1000) connection rotations by the exchange (~every 3 h) and 1 abrupt close;
+  reconnects were immediate. No gap approaches the 6 h disclosure threshold.
+- Cost/capacity notes: the decision log grows ~33 MB/day (decisions every 2 s) -> ~1.9 GB over 8 weeks; fine for disk/S3, but resume
+  re-verifies the whole chain (watch restart time). Changing logging cadence would be a code change that must be disclosed.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.

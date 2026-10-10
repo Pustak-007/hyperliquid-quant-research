@@ -41,6 +41,13 @@ business around the skill): pre-registered hypotheses, realistic costs, tamper-e
   don't have, tell the user exactly what to run — don't ask for the credentials. Pushing the registry head hash externally also
   strengthens the evidence timestamps.
 
+## End-of-session routine (do this before the user compacts or leaves)
+1. Run the tests and, if the server is reachable, `./scripts/check_server.sh`; record anything notable in `research/research_log.md` OPS-LOG.
+2. Update `HANDOFF.md` (state, what changed, next steps, what you need from the user) and `PROGRESS.md` (timeline row).
+3. Commit with a "what and why" message, scan for secrets/identifiers, `git push origin main` (standing permission).
+4. Save any new user preference into this file and into memory.
+Start of a new session: read this file → HANDOFF.md, then repeat HANDOFF §2.
+
 ## Environment facts about the user
 - Always behind a VPN (needed to reach Claude); its exit IP rotates, which breaks the one-address SSH allow-list. Never advise
   disconnecting the VPN. If SSH fails, have the user run `aws login` then `./scripts/allow_my_ip.sh`.
