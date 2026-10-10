@@ -90,6 +90,10 @@ universe rebuild strands open positions, fills at mid with no slippage.
   Risks: high funding variance means high carry risk; stock perps have gap/oracle risk around opens; fees might double our costs.
 - Next (autonomous): pre-register ONE narrow hypothesis. Leading candidate: hedged funding carry across the liquid xyz perps (long/short pairs inside sector to cancel beta), or sector-pair relative value; decide after a fees check and a quick look at sector correlation. Not yet locked.
 
+- Sector structure check (weekday hourly log returns since 2026-05-01, descriptive): there is real clustering - semis/memory AMD-MU-INTC-SNDK 0.62-0.82 (MU-SNDK 0.82), COIN-CRCL 0.73, GOOGL-AMZN 0.47;
+  AAPL is nearly uncorrelated with everything (0.0-0.14). Single stocks correlate 0.3-0.6 with SP500. So sector-pair / basket relative value is a coherent design on this universe
+  (crypto had one dominant BTC factor; this has several). Candidate pairs/baskets to pre-register: semis {AMD, MU, INTC, SNDK}, {COIN, CRCL}. Still 0 variants run.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
