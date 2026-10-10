@@ -60,6 +60,8 @@ user's actual fee tier/discounts in their account. Also confirm the Unit-wrapped
 $15M gate, L2 microstructure with maker-only execution (note: public `l2Book` feed is ~5.4 s resolution; for sub-second work use the
 `bbo`/trades feeds or node data — check before promising anything).
 
+**Update 2026-10-10 (late): HIP-3 pairs idea tested and FAILED.** PR-20261010-hip3-semis-pairs was locked and its one historical gate run came out net -$56.59 (gross +$5, costs ~$62): not deployed. Details in research_log E-07/E-08. Locked file stays as-is. Remaining ideas for P3: HIP-3 funding-dispersion carry (funding sd ~35% APR on stock perps; needs fee verification), cross-venue funding gaps, less-liquid tokens, maker-only microstructure. Pick the next one yourself and pre-register it.
+
 **P4 — engineering hygiene:** resize the instance to t3.micro after checking memory (extends the $100 AWS credit past April
 2027); MFA on the AWS root account; a billing alert; download the whole S3 bucket to the Mac before credits end; add the
 perp-margin top-up logic if the strategy ever goes live; consider moving to a non-root IAM user for AWS CLI use.

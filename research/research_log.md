@@ -98,6 +98,13 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - Locked as PR-20261010-hip3-semis-pairs (sha256 in research/registry.jsonl). One configuration; z-score of ln(A/B) vs 120 weekday bars, enter |z|>=2, exit 0.5, stop 4, 24 h time-stop, flat Fri 21:00 UTC; $75/leg; cost 9 bps/fill + 1 bp slippage (pessimistic HIP-3 fee guess).
 - Plan: (1) one historical gate run on data/hip3 (counts as 1 trial; net <= 0 -> logged as failed, no deployment); (2) if > 0, build a separate strategy module + shadow log and run >= 8 weeks forward (confirmatory).
 - Variant count: +1 pre-registered config (the gate run is the only evaluation planned).
+- **GATE RUN RESULT (2026-10-10, scripts/hip3_pairs_gate.py, single run, exactly the locked rules): FAILED -> idea logged as failed, NOT deployed.**
+  Net P&L -$56.59 over 199 days (-20.7% annualized on $500), max drawdown 11.5%, 206 round trips (MU/SNDK 70 trades -$18.19, AMD/INTC 63 -$18.97, COIN/CRCL 73 -$19.44; negative in both halves: -$35.33 / -$21.27).
+  Where the money went: gross P&L before any cost is only +$5.22 (+1.9% APR) - the signal has essentially no edge. 206 round trips x ~$0.30 cost = ~$62 of fees/slippage swamps it.
+  Descriptive sensitivity (not for decision, allowed by section 5): at 5.5 bps/fill net -$28.78, at 2.5 bps -$10.24, at zero cost +$5.22. Even free trading would not clear the 8% hurdle.
+  Same story as E-03: statistically plausible reversion, economically below the cost of crossing the spread at this turnover. Cost realism (9 bps/fill) is a guess; but the zero-cost result shows fees are not the root problem.
+- Lessons: sector-pair reversion on hourly bars with taker execution is dead at our cost level; a maker-only version would be a NEW pre-registration (and the recorder's 5.4 s book resolution makes realistic maker simulation hard).
+- Trials: the gate run is the 1 counted trial for this hypothesis (variant count above already includes it).
 
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
