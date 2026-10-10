@@ -73,7 +73,7 @@ data/              (gitignored) candles, funding, recorded L2, shadow logs
 ```
 
 ## Known issues / open items
-- None blocking. Server verified 2026-10-10 13:45 UTC; re-verify each session (HANDOFF.md §2).
+- None blocking. Server verified 2026-10-10 13:56 UTC; re-verify each session (HANDOFF.md §2). `scripts/tearsheet.py` (S1–S5 scorer) built 2026-10-10.
 - Spot-as-perp-collateral / margin netting unverified (assumed *not* to count). Unit-wrapped asset risk unhedged.
 - No scorer yet for S1–S5 (`scripts/tearsheet.py` to be written — HANDOFF P1).
 - Websocket drops: on the dev Mac (VPN possible factor, unproven) and on the server (exchange 502 episode, routine 3 h 'Expired' rotations); mitigations in place and working (reconnect, 30 s stale-book guard, feed_error logging).

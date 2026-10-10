@@ -224,5 +224,41 @@ class EntryPriceTests(unittest.TestCase):
         self.assertAlmostEqual(b.entry_px["X"], a.entry_px["X"])
 
 
+class TearsheetTests(unittest.TestCase):
+    def _log(self, daily_gain, days):
+        import importlib.util, time
+        spec = importlib.util.spec_from_file_location("tearsheet", Path(__file__).resolve().parents[1] / "scripts/tearsheet.py")
+        ts = importlib.util.module_from_spec(spec); spec.loader.exec_module(ts)
+        d = tempfile.mkdtemp(); log = AuditLog(Path(d) / "s.jsonl")
+        t0 = 1_800_000_000.0 // 86400 * 86400
+        recs = [("session_start", t0, {})]
+        recs.append(("fill", t0 + 1, {"coin": "X", "filled_notional": 100.0, "slip_bps": 2.0}))
+        for i in range(days * 4 + 1):
+            e = 500.0 + daily_gain * i / 4
+            recs.append(("equity", t0 + i * 21600, {"equity": e, "fees_paid": 0.1, "funding_paid": -daily_gain * i / 4 * 1.2}))
+        for k, t, data in recs:
+            log.append(k, data)
+        lines = [json.loads(l) for l in Path(log.path).read_text().splitlines()]
+        for r, (_, t, _) in zip(lines, recs):
+            r["ts"] = t
+        return ts, lines
+
+    def test_metrics_and_bootstrap(self):
+        ts, recs = self._log(0.10, 20)
+        m = ts.compute(recs)
+        self.assertAlmostEqual(m["days"], 20.0); self.assertAlmostEqual(m["equity_final"], 502.0)
+        self.assertAlmostEqual(m["net_apr"], 2.0 / 500 * 365 / 20); self.assertEqual(m["max_drawdown"], 0.0)
+        self.assertAlmostEqual(m["median_slip_bps"], 2.0); self.assertGreater(m["ci80"][0], 0)
+        self.assertEqual(m["gaps"], [])
+        self.assertIsNone(ts.block_bootstrap([0.1] * 5))
+
+    def test_drawdown_and_gap(self):
+        ts, recs = self._log(0.10, 3)
+        recs[3]["data"]["equity"] = 495.0
+        recs[-1]["ts"] += 7 * 3600
+        m = ts.compute(recs)
+        self.assertAlmostEqual(m["max_drawdown"], 5.0 / 500); self.assertEqual(len(m["gaps"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

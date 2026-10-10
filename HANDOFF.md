@@ -45,7 +45,7 @@ suspicion that the VPN caused the websocket drops on the Mac is **weakened**: th
 backups verified; never alter locked files. Consider a scheduled health check (the `schedule` skill / scheduled tasks) that
 runs `scripts/check_server.sh` and notifies the user — only if the user wants it.
 
-**P1 — build the scorer.** The forward period ends no earlier than ~2026-12-04 (8 weeks after 2026-10-09 18:07 UTC). Criteria
+**P1 — scorer DONE 2026-10-10 (`scripts/tearsheet.py`, 2 unit tests; run `.venv/bin/python scripts/tearsheet.py <log.jsonl>` on a copy pulled from the server/S3 — the log lives only there + S3). First run at 0.8 days: S1/S3 FAIL as expected (entry costs front-loaded, funding barely accrued), S2/S4 pass; not meaningful yet. Re-run weekly; do not tune. Original spec:** The forward period ends no earlier than ~2026-12-04 (8 weeks after 2026-10-09 18:07 UTC). Criteria
 S1–S5 and kill rules are in the locked document (sections 7–8). Write `scripts/tearsheet.py` *now* (while idle) that reads
 `data/shadow/*.jsonl` and computes: net annualized return on total $500 capital (idle included), max drawdown, costs ÷ gross
 funding, median per-leg slippage, 3-day block-bootstrap 80% interval of mean daily net return, downtime/gap disclosure,
