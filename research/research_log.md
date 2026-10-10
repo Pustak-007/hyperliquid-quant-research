@@ -1,0 +1,71 @@
+# Research log
+
+Rule: every idea we test gets an entry, including failures. The **variant count** is what lets anyone judge whether a
+"significant" result is luck. Entries before 2026-10-10 are **exploratory and were not pre-registered**; treat their
+p-values as hypothesis-generating only. From here on, new ideas get a locked pre-registration (research/prereg/) first.
+
+Running variant count (distinct configs evaluated, all exploratory): **~70**  (24 + 24 + 4 + 9 + 9)
+
+## Data
+Hyperliquid perps, 25 coins passing liquidity gates ($15M 24h vol, $3M OI), hourly bars 2026-04-12 -> 2026-10-09
+(~6 months, one market regime), funding history over the same window. Order-book recorder running on AWS since 2026-10-10.
+
+## E-01  BTC-beta pair daemon (user's original design)  -  REJECTED as designed
+Code review only (no backtest). Issues: equal-notional legs despite betas 0.35-3.5 (not neutral), model frozen 84h vs
+3-6h half-lives, time-stop shorter than half-life range, weak t-stat gate (-1.8) with ~100 candidates, KeyError after
+universe rebuild strands open positions, fills at mid with no slippage.
+
+## E-02  Hourly factor-residual reversal/momentum scan  -  NO EDGE
+- 24 (h, f) tests, rank IC of past-h residual return vs next-f residual return, block-bootstrap CIs, Bonferroni.
+- Result: only h=3,6 / f=6 significant, reversal, IC ~ -0.02, stable sign across thirds. All other cells null.
+- Longer horizons flip sign across the sample (momentum early, reversal late) -> regime, not edge.
+
+## E-03  Rank-weighted short-horizon reversal portfolio  -  KILLED BY COSTS
+- 4 configs. z-weighted version lost money (extreme movers trend); rank weights gave +3% to +27% gross/yr but gross Sharpe
+  not distinguishable from a circular-shift null (p 0.18-0.5).
+- Costs at 2.3-9.6 turns/day were 21%-228% of equity/yr (taker) and 21%-88% (maker). Edge ~1-1.5 bps per unit turnover vs
+  costs of 2.5-6.5 bps. Not tradeable at retail costs.
+
+## E-04  Funding-rate persistence and cross-sectional carry  -  PERSISTENT BUT SMALL
+- Persistence: trailing vs forward funding rank IC ~ +0.6 at every horizon (9 tests) - real.
+- Neutral carry portfolio (9 configs): funding income only +5% to +7%/yr of gross; price P&L dominates (-13% to +23%),
+  no config beats the null (p 0.08-0.70), results flip between halves. Not viable standalone.
+
+## E-05  Spot-perp carry feasibility (descriptive, no trades)
+- Median funding ~ +10% APR, positive 87% of hours (bullish sample). 9 perps appear to have an HL USDC spot market
+  (name-matched, NOT verified; spot book depth unchecked): XPL, PUMP, ENA, HYPE, ETH, BTC (30d windows never negative),
+  ZEC, SOL, WLD (negative windows 15-20%).
+- Realistic return on capital ~5-8%/yr after tying up spot + margin => ~$25-40/yr on $500. A baseline, not alpha.
+
+## E-06  Spot-perp carry (BTC, ETH, HYPE)  -  PRE-REGISTERED 2026-10-10, awaiting forward data
+- Locked as PR-20261010-spot-perp-carry (one config, no search; sha256 in research/registry.jsonl).
+- Feasibility checked first (descriptive only): spot pairs @142/@151/@107 verified, spreads 0.1-1.1 bps, depth $58k-$494k within 10 bps.
+- Confirmatory evidence = forward shadow period only (>= 8 weeks), then $50 live (>= 4 weeks). Thresholds S1-S5 and kill rules are in the document.
+- Implemented 2026-10-10 (strategy code hash is recorded in every session log): SpotPerpCarry, per-instrument fees (spot 7 bps, UNVERIFIED), resumable state, stale-book guard, feed-error logging; 23 unit tests; live exploratory runs entered all three hedged pairs with equal units (slippage ~1.1-1.2 bps per leg, fees 7/4.5 bps).
+- Known issue: intermittent websocket drops observed on the dev Mac (connection closes ~1.6 s after subscribing, clears on its own); root cause undetermined, could not reproduce in isolation. Mitigations: reconnect loop, feed_error and stale_books records in the audit log, no trading on books older than 30 s. Gaps must be disclosed in the tearsheet.
+- Verified 2026-10-10 from Hyperliquid docs: base-tier fees perp 4.5/1.5 bps (taker/maker), spot 7/4 bps - the pre-registered 7 bps spot taker assumption is correct. Fee tiers use 14d weighted volume (spot counts double); at this size we are tier 0.
+- Margin: maintenance margin = 0.5 / maxLeverage of notional (BTC 40x -> 1.25%, ETH 25x -> 2%, HYPE 10x -> 5%; first tier, ample for this size); leverage is checked only at open. Built statarb/margin.py + runner logging: at the pre-registered 2x isolated model the shorts liquidate at roughly +48% (BTC), +47% (ETH), +43% (HYPE) from entry; a margin_warning is logged below 20% distance.
+- STILL UNVERIFIED: whether spot UBTC/UETH/HYPE count as perp collateral or net against the short (docs do not say; we assume they do NOT, i.e. margin comes from USDC). Test with a tiny real position before scaling the live phase.
+- Forward period not started (start with deploy/start_shadow.sh).
+- Variant count unchanged by this entry except +1 pre-registered config.
+
+## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
+- What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
+  entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
+- Cause: implementation bug. The daily gate was "after 00:05 UTC and not yet evaluated today", so a mid-day start evaluated at once.
+  No unit test covered a mid-day start. The user was told (incorrectly) that the first trades would happen at the next 00:05 UTC.
+- Impact: the signal used was the correct one (funding published before 00:00 UTC of that day, F14/F3 rules unchanged; no look-ahead);
+  it was simply executed ~18 h after 00:05 UTC of that day. Entry prices therefore differ from what a strict 00:05 schedule would
+  have produced. By the pre-registration's definition the forward period starts at the first session_start record
+  (2026-10-09 18:07:53 UTC); nothing is deleted or restarted to hide this.
+- Fix: the first decision of a session now waits for the first 00:05 UTC after it started; resumed sessions keep their daily cadence;
+  each evaluation records `delay_after_0005_s`. Regression tests added (29 tests). Deployed via a `session_resume` record whose
+  code_sha256 differs from the original session_start (visible in the log).
+- Lesson: test the start-up path, not only the steady-state path.
+
+## Next candidates (to be pre-registered before any test)
+1. Spot-perp carry as a live execution-calibration sleeve (BTC/ETH/HYPE).
+2. Cross-venue funding/price gaps.
+3. Equity-style perps vs crypto perps (screenshot strategy 3) - not yet examined.
+4. L2 microstructure (book imbalance, maker-only) once the recorder has several weeks of data.
+5. Less-liquid tokens below the current $15M gate.
