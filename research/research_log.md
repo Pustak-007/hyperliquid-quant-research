@@ -4,7 +4,7 @@ Rule: every idea we test gets an entry, including failures. The **variant count*
 "significant" result is luck. Entries before 2026-10-10 are **exploratory and were not pre-registered**; treat their
 p-values as hypothesis-generating only. From here on, new ideas get a locked pre-registration (research/prereg/) first.
 
-Running variant count (distinct configs evaluated, all exploratory): **~70**  (24 + 24 + 4 + 9 + 9)
+Running variant count (distinct configs evaluated, all exploratory): **~70**  (24 + 24 + 4 + 9 + 9) + 1 pre-registered carry + 1 pre-registered HIP-3 pairs
 
 ## Data
 Hyperliquid perps, 25 coins passing liquidity gates ($15M 24h vol, $3M OI), hourly bars 2026-04-12 -> 2026-10-09
@@ -93,6 +93,11 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - Sector structure check (weekday hourly log returns since 2026-05-01, descriptive): there is real clustering - semis/memory AMD-MU-INTC-SNDK 0.62-0.82 (MU-SNDK 0.82), COIN-CRCL 0.73, GOOGL-AMZN 0.47;
   AAPL is nearly uncorrelated with everything (0.0-0.14). Single stocks correlate 0.3-0.6 with SP500. So sector-pair / basket relative value is a coherent design on this universe
   (crypto had one dominant BTC factor; this has several). Candidate pairs/baskets to pre-register: semis {AMD, MU, INTC, SNDK}, {COIN, CRCL}. Still 0 variants run.
+
+## E-08  HIP-3 sector-pair mean reversion (MU/SNDK, AMD/INTC, COIN/CRCL)  -  PRE-REGISTERED 2026-10-10, gate run pending
+- Locked as PR-20261010-hip3-semis-pairs (sha256 in research/registry.jsonl). One configuration; z-score of ln(A/B) vs 120 weekday bars, enter |z|>=2, exit 0.5, stop 4, 24 h time-stop, flat Fri 21:00 UTC; $75/leg; cost 9 bps/fill + 1 bp slippage (pessimistic HIP-3 fee guess).
+- Plan: (1) one historical gate run on data/hip3 (counts as 1 trial; net <= 0 -> logged as failed, no deployment); (2) if > 0, build a separate strategy module + shadow log and run >= 8 weeks forward (confirmatory).
+- Variant count: +1 pre-registered config (the gate run is the only evaluation planned).
 
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
