@@ -65,6 +65,7 @@ Deploy to the server (user-run or user-approved): `./deploy/finish_setup.sh` (co
 (code + shadow service, resumes the existing log). Both need a valid `aws login`.
 
 ## Working style the user likes
+**Don't end turns asking "shall I continue?" for routine, read-only, reversible next steps (data pulls, descriptive analysis, tests, docs, commits, pushes). Decide, do it, log it, keep going until a real blocker. (User, 2026-10-10: "just do it, I can't come back every few minutes.") Ask only for: real money, credentials/access settings, changes to the live shadow service, locked pre-registrations, or genuine research-direction choices that only they can make.**
 Be autonomous on routine operations (commits, pushes, read-only checks, running tests/scripts) — the user has said twice they
 don't want to be asked or to copy-paste things you can do. Save repeated preferences like this into these docs/memory as soon
 as the user states them. Run things yourself and read the output; explain *why* in plain language before building; give exact copy-paste commands in

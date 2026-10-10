@@ -79,6 +79,17 @@ universe rebuild strands open positions, fills at mid with no slippage.
   gaps and how the perp prices when its underlying is closed. Next: pull candles + funding for the ~20 liquid xyz markets and describe weekday vs weekend behaviour
   (still descriptive), then decide on ONE pre-registered hypothesis. No trials counted.
 
+### E-07 addendum (2026-10-10 evening): descriptive pull of 29 liquid HIP-3 markets (scripts/hip3_pull.py, hip3_describe.py; data/hip3/, gitignored). 0 variants.
+- History: 1h candles ~208 days (API cap) for most xyz markets (Mar 16 -> Oct 10); newer listings 50-160 days. Funding history covers the same span.
+- Funding is NOT flat in general: per-coin funding sd is 13-220% APR (median ~35%), means mostly +5% to +13% APR (SP500 ~-1%, oil ~-20%, NATGAS/SKHX/SMSN +25-48%).
+  Today's flat 5.5% was mostly a weekend effect: last-30d mean funding APR is ~7.4% on weekdays vs ~2.3% on weekends; only 0-11% of hours sit at the baseline.
+- Weekend hourly volatility is only ~0.25-0.7x weekday volatility (median ~0.34x): the perps go quiet while the underlying is closed (they still trade 24/7). Weekday vol of single stocks is 35-150 bps/h.
+- Base fee schedule from `userFees` (public, zero address): perp taker 4.5 bps / maker 1.5, spot 7/4 (same as crypto). The HIP-3 surcharge is STILL UNVERIFIED
+  (docs: deployer fee share 0-300%, growth mode -90% protocol fee; xyz shows deployerFeeScale 1.0 and growth mode on). Treat taker cost as 4.5-9 bps/leg until checked.
+- Read: the universe is deep, has ~7 months of history, and funding is a lively, high-variance series (unlike BTC/ETH carry), so a funding-dispersion or perp-vs-perp relative-value hypothesis is testable.
+  Risks: high funding variance means high carry risk; stock perps have gap/oracle risk around opens; fees might double our costs.
+- Next (autonomous): pre-register ONE narrow hypothesis. Leading candidate: hedged funding carry across the liquid xyz perps (long/short pairs inside sector to cancel beta), or sector-pair relative value; decide after a fees check and a quick look at sector correlation. Not yet locked.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
