@@ -17,6 +17,8 @@ Update this file at the end of every working session: *state â†’ what changed â†
 560/1905 MB used; `hl-shadow` and `hl-recorder` active; chain intact; the 2026-10-10 00:05 UTC decision fired on time (1.8 s) and the three
 pairs are held; shadow log synced to S3 hourly. See `research/research_log.md` OPS-LOG for the feed-error episode (exchange 502s, guard worked).
 
+**Re-checked 2026-10-10 13:56 UTC** (next session, SSH worked without re-running allow_my_ip): tests 29 OK, `prereg.py verify` OK, both services active, chain intact (36,721 records), S3 backup fresh, pairs still held. Nothing needed fixing; P1 (tearsheet) is the next build.
+
 **Why the first check failed (resolved):** the user is behind a VPN (needed to reach Claude) whose exit address rotates; the SSH security
 group allowed one fixed address, so SSH silently failed after the exit address changed (symptoms: banner-exchange timeout / reset).
 Fix now: user runs `aws login` then `./scripts/allow_my_ip.sh` (user-run; it edits access settings) whenever SSH stops working. **Never tell

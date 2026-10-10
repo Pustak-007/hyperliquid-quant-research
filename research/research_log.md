@@ -56,6 +56,8 @@ universe rebuild strands open positions, fills at mid with no slippage.
   paused all decisions (longest gap 78 s, 2 stale_books records), then the feed recovered. No trades were made on stale books.
 - 2026-10-09 18:07 -> 2026-10-10 13:45: 5 routine "Expired" (code 1000) connection rotations by the exchange (~every 3 h) and 1 abrupt close;
   reconnects were immediate. No gap approaches the 6 h disclosure threshold.
+- 2026-10-10 13:56 UTC (21:56 HKT) session-start check: services active, load 0, 572/1905 MB; chain intact (36,721 records, head 71442b3eabc9);
+  feed_error 43, stale_books 2, no margin_warning; S3 shadow backup synced 13:00 UTC. Equity 499.59, fees 0.38. No gap; next decision 2026-10-11 00:05 UTC.
 - Cost/capacity notes: the decision log grows ~33 MB/day (decisions every 2 s) -> ~1.9 GB over 8 weeks; fine for disk/S3, but resume
   re-verifies the whole chain (watch restart time). Changing logging cadence would be a code change that must be disclosed.
 
