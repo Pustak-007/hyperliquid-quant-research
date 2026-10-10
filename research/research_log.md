@@ -113,6 +113,12 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - Interpretation: the pre-committed gate says stop. Honest caveat: with 2 holdings the result is nearly uninformative about whether a funding-difference edge exists in general; it does say that this specific rule rarely fires and that sector-pair residual price risk (10% drawdown on $500) is much larger than the funding collected. Not worth a forward run.
 - Trials: +1 pre-registered config (gate run).
 
+## E-10  Reference: what Theo Quant's own site says (read 2026-10-10, theoquant.ai; descriptive, no trials)
+- Hong Kong quant fund team, founded 2022; vehicles: Capital Sharpe Fund SPC (Cayman, CIMA-regulated) managed by Capital Sharpe Investment (BVI FSC). Open only to qualified/professional investors. Service providers named: custodians Cactus Custody and Copper, administrator The Ascent Group, prime brokers BIT and LTP, auditor BDO.
+- Claims: ~19 centralised exchanges (CEX), 40+ counterparties, ~$40M average daily volume, market-neutral strategies: stat-arb (cross-sectional relative value), cross-exchange arbitrage (USDT-denominated, HFT, low latency), RWA perpetuals (listed equities at traditional BROKERS vs equity-linked perps on crypto venues).
+- NOT stated anywhere we could read: returns, AUM, fees, risk limits, leverage, signals, cost assumptions (performance only on request to verified investors). Their process article says: hypothesis -> statistical confirmation -> isolate/capture -> execution model must be profitable after all costs; same logic as our pre-registration.
+- Takeaways for us: (1) venues are mostly CEX with prime-broker routing, i.e. institutional fee tiers we cannot get; (2) the RWA leg is a broker-vs-perp trade (needs brokerage; we can't do it paper-only); (3) ~$40M/day volume implies costs and capacity are their world, not ours; (4) their strategies are venue-agnostic; Hyperliquid is only our choice.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
