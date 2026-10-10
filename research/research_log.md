@@ -4,7 +4,7 @@ Rule: every idea we test gets an entry, including failures. The **variant count*
 "significant" result is luck. Entries before 2026-10-10 are **exploratory and were not pre-registered**; treat their
 p-values as hypothesis-generating only. From here on, new ideas get a locked pre-registration (research/prereg/) first.
 
-Running variant count (distinct configs evaluated, all exploratory): **~70**  (24 + 24 + 4 + 9 + 9) + 1 pre-registered carry + 1 pre-registered HIP-3 pairs
+Running variant count (distinct configs evaluated, all exploratory): **~70**  (24 + 24 + 4 + 9 + 9) + 1 pre-registered carry + 1 pre-registered HIP-3 pairs (failed gate) + 1 pre-registered HIP-3 funding-diff (failed gate)
 
 ## Data
 Hyperliquid perps, 25 coins passing liquidity gates ($15M 24h vol, $3M OI), hourly bars 2026-04-12 -> 2026-10-09
@@ -105,6 +105,13 @@ universe rebuild strands open positions, fills at mid with no slippage.
   Same story as E-03: statistically plausible reversion, economically below the cost of crossing the spread at this turnover. Cost realism (9 bps/fill) is a guess; but the zero-cost result shows fees are not the root problem.
 - Lessons: sector-pair reversion on hourly bars with taker execution is dead at our cost level; a maker-only version would be a NEW pre-registration (and the recorder's 5.4 s book resolution makes realistic maker simulation hard).
 - Trials: the gate run is the 1 counted trial for this hypothesis (variant count above already includes it).
+
+## E-09  HIP-3 funding-differential carry (MU/SNDK, AMD/INTC, COIN/CRCL)  -  PRE-REGISTERED then GATE FAILED 2026-10-10
+- Locked as PR-20261010-hip3-funding-diff-carry (sha256 in registry). Short the higher-trailing-14d-funding leg / long the lower within each pair when |D| >= 15% APR, exit |D| < 5%; $75/leg; 9 bps + 1 bp per fill.
+- Plumbing fix before any result was seen: the first gate script run produced zero entries because exchange funding timestamps carry ms jitter (e.g. 17:00:00.109) and did not align with candle timestamps; fixed by flooring to the hour. No rule changed.
+- **GATE RESULT (single run): FAILED -> logged as failed, not deployed.** Net P&L -$26.51 over 51 days (-38% annualized), max drawdown 10.8%; only **2 holdings** triggered in the whole history (MU/SNDK -$18.84, AMD/INTC -$7.67, COIN/CRCL none). Zero-cost sensitivity: -$25.68, so the loss is price noise on the unhedged residual, not fees - exactly the E-04 pattern (funding income small vs price P&L).
+- Interpretation: the pre-committed gate says stop. Honest caveat: with 2 holdings the result is nearly uninformative about whether a funding-difference edge exists in general; it does say that this specific rule rarely fires and that sector-pair residual price risk (10% drawdown on $500) is much larger than the funding collected. Not worth a forward run.
+- Trials: +1 pre-registered config (gate run).
 
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
