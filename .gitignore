@@ -1,0 +1,14 @@
+# data & environments
+data/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+
+# secrets / machine-specific (NEVER commit)
+.env
+.env.*
+!.env.local.example
+*.pem
+*.key
+OPS_LOCAL.md

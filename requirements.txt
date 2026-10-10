@@ -1,0 +1,7 @@
+hyperliquid-python-sdk>=0.24
+numpy
+pandas
+pyarrow
+scipy
+statsmodels
+websockets
