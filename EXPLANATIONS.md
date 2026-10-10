@@ -80,5 +80,5 @@ than 30 s (`stale_books`), logs every feed drop (`feed_error`), and warns when a
 - Treating a p-value from the exploratory phase as evidence. It isn't (see variant count).
 - Editing code during the forward period without disclosure.
 - Assuming spot balances can collateralise the perp (unverified).
-- Forgetting the instance's public IP changes on stop/start, and that the SSH allow-list is tied to the user's IP.
+- Forgetting the instance's public IP changes on stop/start, and that the SSH allow-list is tied to the user's IP. **A VPN changes that IP**, so SSH silently fails while a VPN is on (this is exactly what happened on 2026-10-10).
 - Reading the recorder's 5.4 s snapshot cadence as a bug (it's the exchange's public feed).

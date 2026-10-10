@@ -34,8 +34,12 @@ business around the skill): pre-registered hypotheses, realistic costs, tamper-e
 - End every commit message with the co-author trailer your session instructions give you.
 - **Never commit** `data/`, `.venv/`, `.env.local`, `OPS_LOCAL.md`, keys, account ids, IP addresses, bucket names. Machine
   specifics live in the gitignored `.env.local` (template: `.env.local.example`).
-- Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PUBLIC**. Ask the user before pushing anything new, and never
-  push secrets or personal identifiers. Pushing the registry head hash externally also strengthens the evidence timestamps.
+- Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PUBLIC**.
+- **Push it yourself.** Standing instruction from the user (2026-10-10: "don't ask me to push, you push it yourself"): after you
+  commit, `git push origin main` without asking. Before each push re-check that nothing secret/personal is in what you're
+  pushing (`git grep` for keys, account ids, IPs; `.env.local`/`data/` must stay untracked). If a push needs credentials you
+  don't have, tell the user exactly what to run — don't ask for the credentials. Pushing the registry head hash externally also
+  strengthens the evidence timestamps.
 
 ## Quick commands
 ```
@@ -49,6 +53,8 @@ Deploy to the server (user-run or user-approved): `./deploy/finish_setup.sh` (co
 (code + shadow service, resumes the existing log). Both need a valid `aws login`.
 
 ## Working style the user likes
-Run things yourself and read the output; explain *why* in plain language before building; give exact copy-paste commands in
+Be autonomous on routine operations (commits, pushes, read-only checks, running tests/scripts) — the user has said twice they
+don't want to be asked or to copy-paste things you can do. Save repeated preferences like this into these docs/memory as soon
+as the user states them. Run things yourself and read the output; explain *why* in plain language before building; give exact copy-paste commands in
 separate code blocks when the user must act; keep replies concrete. The user is newer to AWS/CLI and learning quant
 research; they asked for the honest picture, including mistakes — own them quickly (see DEV-01).

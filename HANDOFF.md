@@ -13,14 +13,15 @@ Update this file at the end of every working session: *state → what changed �
 | Tests | 29 passing (`tests/test_core.py`) | run them |
 | Git | Initialised 2026-10-10; remote is **public** (see CLAUDE.md) | `git log` |
 
-**⚠ Server status is UNVERIFIED as of the end of this session.** At ~13:20 UTC on 2026-10-10 SSH to the box was reset during
-the handshake (`kex_exchange_identification: Connection reset by peer`; TCP port 22 was open) and the `aws login` session had
-expired, so I could not look. The services were `active` with no problems at 2026-10-09 18:22 UTC. The user's public IP had
-changed since the firewall rule was created (an IP-echo service returned a different address at ~13:2x UTC; both addresses are
-in the user's private notes, deliberately not in this public repo). The rule may or may not be the cause — a firewall block
-normally *times out* rather than *resets*). Hypotheses, untested:
-(a) firewall allow-list no longer matches the user's IP, (b) the t3.small is under memory pressure (recorder + shadow + cron),
-(c) a network middlebox/VPN on the user's side. See Troubleshooting below. **Do this first.**
+**⚠ Server status is still UNVERIFIED, but the access failure is now explained.** At ~13:20 UTC on 2026-10-10 SSH to the box
+failed (`Connection timed out during banner exchange` / `kex_exchange_identification … reset`, TCP port 22 "open") and the
+`aws login` session had expired. **Diagnosis (13:40 UTC, strong evidence):** *ProtonVPN was connected on the user's Mac*; the
+default route and the route to the server both used the tunnel interface `utun6`, and the egress IP differed from the home IP
+the SSH firewall rule allows. The security group (SSH from one /32) therefore never saw an allowed address. Same root cause
+may also explain the earlier intermittent websocket drops on the Mac (`ConnectionClosedError(None,None,None)` shortly after
+connecting) — plausible but unproven. The services were `active` with no problems at 2026-10-09 18:22 UTC (checked while the
+VPN was off). Fix: the user disconnects the VPN (or split-tunnels Terminal/Claude/ssh) — do not change their network settings
+yourself — then re-run the checks below. Prefer a non-IP-based access path later (EC2 Instance Connect / SSM Session Manager).
 
 ## 2. Do this first (checklist)
 1. Ask the user to run `aws login` (browser sign-in; you must not do it). Then read-only: `aws ec2 describe-instances`,
@@ -70,6 +71,9 @@ perp-margin top-up logic if the strategy ever goes live; consider moving to a no
 - Their timezone is in `.env.local` (`USER_TZ`); translate UTC times for them.
 
 ## 5. Troubleshooting access
+- **First check for a VPN:** `route -n get <host> | grep interface` (a `utun*` interface = tunnel), `scutil --nc list`
+  (shows Connected VPNs), `curl -s https://checkip.amazonaws.com` (does the egress IP match the allowed one?). A VPN exit IP is
+  not on the SSH allow-list and VPN clients can also produce "banner exchange timeout"/"reset" instead of a clean connect timeout.
 - Symptom: SSH `Connection timed out` at connect → firewall allow-list doesn't match the user's current IP.
 - Symptom: SSH `kex_exchange_identification … reset` with port 22 open → sshd refusing/overloaded, or a middlebox. Check instance status
   checks and console output via AWS (read-only), try from another network, look at memory.
