@@ -61,6 +61,24 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - Cost/capacity notes: the decision log grows ~33 MB/day (decisions every 2 s) -> ~1.9 GB over 8 weeks; fine for disk/S3, but resume
   re-verifies the whole chain (watch restart time). Changing logging cadence would be a code change that must be disclosed.
 
+## E-07  HIP-3 / RWA perps feasibility survey (descriptive, read-only, no trades, 0 variants)  -  2026-10-10 (a Saturday, ~14:30 UTC)
+- Script: scripts/hip3_survey.py (public info API only). 9 third-party perp DEXs listed by `perpDexs` (xyz, flx, vntl, hyna, km, abcd, cash, para, mkts, io);
+  304 markets in total, 53 with >= $1M 24h volume, 18 with >= $15M (our crypto gate). Nearly all liquid ones are on `xyz`.
+- Liquid markets: indices (SP500, XYZ100), commodities (GOLD, SILVER, BRENTOIL, CL), single stocks (NVDA, TSLA, AAPL, META, AMD, MU, SNDK, ...).
+  Example NVDA: $45M vol, spread 0.4 bps, ~$0.4-0.7M depth within 10 bps; TSLA 1.3 bps; SP500 0.4 bps. Books are as good as our liquid crypto perps.
+- Oracle/mark gap today: mostly within +-5 bps (a few up to ~10 bps on thin markets). Max leverage 10-50x.
+- History: 1h candles available back >= 5,000 bars (~7 months, API cap), funding history exists (earliest points Nov 2025 / Mar 2026).
+- FINDING 1: today most stock/commodity perps show funding at exactly ~5.5% APR (a fixed baseline), i.e. no dispersion to trade. Likely because the
+  underlying markets are closed on Saturday (not verified). Historical samples show large swings (e.g. NVDA early sample sd ~70% APR), so funding
+  does vary when markets are open. Must be checked on weekday data before any claim.
+- FINDING 2: fees NOT verified. Docs: one fee tier across perps/HIP-3/spot; HIP-3 deployers can add a fee share of 0-300%; growth mode cuts protocol fees 90%.
+  `xyz` markets show deployerFeeScale 1.0 and growthMode enabled; we need the real taker fee for xyz markets (check userFees / a tiny real trade) before costing anything.
+- FINDING 3 (structural): the pitch "TradFi equities vs digital perps" needs a real-stock leg (brokerage, shorting, market hours) - outside our paper-only
+  setup and a user decision. Without it only perp-vs-perp relative value (e.g. NVDA vs AMD, index vs constituents) is testable with our stack.
+- Verdict: liquidity and history are NOT the blockers (better than expected). Open questions: true fees, weekday funding/oracle behaviour, overnight/weekend
+  gaps and how the perp prices when its underlying is closed. Next: pull candles + funding for the ~20 liquid xyz markets and describe weekday vs weekend behaviour
+  (still descriptive), then decide on ONE pre-registered hypothesis. No trials counted.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
