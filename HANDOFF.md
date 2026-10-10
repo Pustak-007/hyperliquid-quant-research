@@ -1,0 +1,86 @@
+# HANDOFF — the baton
+
+Written 2026-10-10 ≈13:30 UTC by the Claude instance that built everything so far, for the next instance (and for the user).
+Update this file at the end of every working session: *state → what changed → what's next → what you need from the user*.
+
+## 1. State at handoff (be precise; verify before trusting)
+| Thing | State | Evidence / where to look |
+|---|---|---|
+| Locked pre-registration | `PR-20261010-spot-perp-carry` locked 2026-10-10, registry chain OK | `scripts/prereg.py verify` |
+| Forward shadow run (paper) | **Running on EC2** since 2026-10-09 18:07:53 UTC; holds long spot / short perp on BTC, ETH, HYPE (~$110 per leg, equal units) | `research/research_log.md` E-06, DEV-01 |
+| Order-book recorder | Running on EC2 since 2026-10-10; 17 perps + 4 spot pairs; ~1 snapshot / 5.4 s per market (exchange feed limit) | `~/recorder.log` on the box |
+| Backups | Hourly cron syncs `data/l2`, `data/hist`, `data/shadow` to a private S3 bucket (shadow sync added 2026-10-10) | `.env.local` for bucket |
+| Tests | 29 passing (`tests/test_core.py`) | run them |
+| Git | Initialised 2026-10-10; remote is **public** (see CLAUDE.md) | `git log` |
+
+**⚠ Server status is UNVERIFIED as of the end of this session.** At ~13:20 UTC on 2026-10-10 SSH to the box was reset during
+the handshake (`kex_exchange_identification: Connection reset by peer`; TCP port 22 was open) and the `aws login` session had
+expired, so I could not look. The services were `active` with no problems at 2026-10-09 18:22 UTC. The user's public IP had
+changed since the firewall rule was created (an IP-echo service returned a different address at ~13:2x UTC; both addresses are
+in the user's private notes, deliberately not in this public repo). The rule may or may not be the cause — a firewall block
+normally *times out* rather than *resets*). Hypotheses, untested:
+(a) firewall allow-list no longer matches the user's IP, (b) the t3.small is under memory pressure (recorder + shadow + cron),
+(c) a network middlebox/VPN on the user's side. See Troubleshooting below. **Do this first.**
+
+## 2. Do this first (checklist)
+1. Ask the user to run `aws login` (browser sign-in; you must not do it). Then read-only: `aws ec2 describe-instances`,
+   `aws ec2 describe-instance-status`, `aws ec2 describe-security-groups --group-names hl-recorder-sg`,
+   `aws s3 ls s3://$HL_BUCKET/shadow/` (is the shadow-log backup still advancing?).
+2. Run `./scripts/check_server.sh`. Confirm: both services `active`; chain integrity OK; **the 2026-10-10 00:05 UTC daily
+   decision was recorded** (`_meta.delay_after_0005_s` near 0) and the three pairs are still held (or exited per rules);
+   `feed_error` / `stale_books` / `margin_warning` counts; the next decision is 2026-10-11 00:05 UTC.
+3. If access is blocked by the IP allow-list, give the user the command to add their current IP (do not run it yourself):
+   `aws ec2 authorize-security-group-ingress --group-name hl-recorder-sg --protocol tcp --port 22 --cidr <NEW_IP>/32 --region ap-northeast-1`
+   Longer term, prefer a method that doesn't depend on a home IP (EC2 Instance Connect or SSM Session Manager).
+4. If the instance is wedged (memory), the services restart themselves (`Restart=always`) and the shadow run **resumes from
+   its log** — no data/evidence loss as long as the log files on disk and in S3 are intact. Disclose any downtime >6 h
+   in `research/research_log.md` (the pre-registration requires it).
+5. Update this file with what you found.
+
+## 3. Next work, prioritised
+**P0 — protect the forward experiment** (it is the main asset): the checks above; a daily/weekly monitoring routine; keep S3
+backups verified; never alter locked files. Consider a scheduled health check (the `schedule` skill / scheduled tasks) that
+runs `scripts/check_server.sh` and notifies the user — only if the user wants it.
+
+**P1 — build the scorer.** The forward period ends no earlier than ~2026-12-04 (8 weeks after 2026-10-09 18:07 UTC). Criteria
+S1–S5 and kill rules are in the locked document (sections 7–8). Write `scripts/tearsheet.py` *now* (while idle) that reads
+`data/shadow/*.jsonl` and computes: net annualized return on total $500 capital (idle included), max drawdown, costs ÷ gross
+funding, median per-leg slippage, 3-day block-bootstrap 80% interval of mean daily net return, downtime/gap disclosure,
+`feed_error` counts. Unit-test it on synthetic logs. Do not tune anything against live results.
+
+**P2 — verify the two unverified assumptions** before any real money: (i) do spot UBTC/UETH/HYPE count as perp collateral or net
+against the short? (docs silent; we assume NOT) — needs a tiny real position, **user action, user's money**; (ii) read the
+user's actual fee tier/discounts in their account. Also confirm the Unit-wrapped spot assets' redemption/bridge risk.
+
+**P3 — next research idea (pre-register first):** candidates in `research/research_log.md` → equity-style perps vs crypto perps
+(HIP-3 markets; screenshot strategy #3, *not examined at all yet*), cross-venue funding/price gaps, less-liquid tokens below the
+$15M gate, L2 microstructure with maker-only execution (note: public `l2Book` feed is ~5.4 s resolution; for sub-second work use the
+`bbo`/trades feeds or node data — check before promising anything).
+
+**P4 — engineering hygiene:** resize the instance to t3.micro after checking memory (extends the $100 AWS credit past April
+2027); MFA on the AWS root account; a billing alert; download the whole S3 bucket to the Mac before credits end; add the
+perp-margin top-up logic if the strategy ever goes live; consider moving to a non-root IAM user for AWS CLI use.
+
+## 4. What you need from the user (ask, don't assume)
+- `aws login` whenever a session has expired (they do it in the browser).
+- Their go-ahead before: pushing to the public GitHub repo, any real-money step, resizing/stopping the instance, any change
+  to the live shadow service.
+- Decisions only they can make: when to start the $50 live phase (only after the shadow period passes S1–S5), whether to keep
+  paying attention to AWS credits vs. downsizing, which research idea to pre-register next.
+- Their timezone is in `.env.local` (`USER_TZ`); translate UTC times for them.
+
+## 5. Troubleshooting access
+- Symptom: SSH `Connection timed out` at connect → firewall allow-list doesn't match the user's current IP.
+- Symptom: SSH `kex_exchange_identification … reset` with port 22 open → sshd refusing/overloaded, or a middlebox. Check instance status
+  checks and console output via AWS (read-only), try from another network, look at memory.
+- The instance's public IP **changes if it is stopped and started** — look it up in AWS, update `.env.local`.
+- The AWS login (`aws login`) expires; "Your session has expired" is normal, not a fault.
+
+## 6. Hard-won lessons (so you don't repeat them)
+- Test the start-up/restart path, not just steady state (DEV-01: a mid-day start traded immediately; no test covered it).
+- A significant statistic is not an economic edge: the 3–6 h reversal had IC≈-0.02 and died on costs.
+- Rank weights, not z-weights: z-weights are dominated by extreme movers that trend.
+- Closing a position must be sized by quantity, not mid-price dollars (left a residual short).
+- Homebrew's Python 3.14 shadowed `python3` after `brew install awscli` → use `.venv/bin/python`.
+- The websocket feed dropped in short episodes on the user's Mac (cause undetermined); the runner now guards against stale books
+  and logs every drop. Don't conclude "network" without evidence.

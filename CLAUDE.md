@@ -1,0 +1,54 @@
+# CLAUDE.md — read this first (auto-loaded by Claude Code)
+
+## What this project is
+A solo student quant (budget: at most ~$500, first live test $50) is researching **Hyperliquid perpetual-futures
+strategies**. The real goal is not one clever strategy; it is an **honest, verifiable track record** (and possibly a
+business around the skill): pre-registered hypotheses, realistic costs, tamper-evident shadow trading, documented failures.
+
+## Read in this order (≈10 min)
+1. `HANDOFF.md` — the baton: current state, what is running, what to do next, what you need from the user.
+2. `PROGRESS.md` — chronological record of everything done, results, repo map, known issues.
+3. `EXPLANATIONS.md` — plain-language explanations of the ideas, terms, and *why* decisions were made.
+4. `research/research_log.md` — every idea tested (including failures) and the running variant count.
+5. `research/prereg/PR-20261010-spot-perp-carry.md` — the **locked** pre-registration that defines the live experiment.
+
+## Non-negotiable rules
+- **Never edit a locked pre-registration** (`research/prereg/*.md` that appears in `research/registry.jsonl`). New idea →
+  `scripts/prereg.py new <slug>`, fill every TODO, `lock` it, *then* test. Verify any time: `scripts/prereg.py verify`.
+- **Forward-period integrity.** The carry shadow run is live evidence. Do not delete, rewrite or restart-from-scratch its
+  logs. Any change to `statarb/strategies.py` (or engine behavior) while it runs must be tested, deployed via resume, and
+  **disclosed** in `research/research_log.md` (see DEV-01 for the format). Disclosing beats hiding, every time.
+- **Credentials stay with the user.** Never ask for, accept, store, or type AWS/exchange passwords or keys. The user runs
+  `aws login` (browser sign-in) themselves. Do not create/modify IAM roles, security groups, or other access settings; hand
+  the user the exact command instead. Read-only SSH/AWS checks are fine *when the user has asked for checks*.
+- **No real trades / no exchange API keys** in this repo. Shadow trading is paper-only by construction.
+- **Python:** always `.venv/bin/python` (a bare `python3` may be a different interpreter without the packages).
+  Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+- **Tests before every commit:** `.venv/bin/python -m unittest tests.test_core` (all must pass).
+- **Count trials.** Every config/variant evaluated goes in `research/research_log.md` (running count at the top).
+- **Be blunt about economics.** At this capital, dollars are tiny (≈$20–40/yr on $500 for carry). Never oversell an edge; the
+  value is the process and the record. Say "I don't know" or "unverified" when that is the truth.
+
+## Git workflow (the user asked for this)
+- Commit after each logical change with a message that says **what** changed and **why** (not just "update").
+- End every commit message with the co-author trailer your session instructions give you.
+- **Never commit** `data/`, `.venv/`, `.env.local`, `OPS_LOCAL.md`, keys, account ids, IP addresses, bucket names. Machine
+  specifics live in the gitignored `.env.local` (template: `.env.local.example`).
+- Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PUBLIC**. Ask the user before pushing anything new, and never
+  push secrets or personal identifiers. Pushing the registry head hash externally also strengthens the evidence timestamps.
+
+## Quick commands
+```
+.venv/bin/python -m unittest tests.test_core                    # run tests
+.venv/bin/python scripts/prereg.py verify                       # registry intact? locked files unmodified?
+./scripts/check_server.sh                                       # read-only health check of the AWS box (needs .env.local)
+.venv/bin/python scripts/pull_history.py                        # refresh candles/funding (rate-limit aware, resumable)
+.venv/bin/python scripts/run_shadow.py --strategy demo_plumbing --coins BTC ETH --exploratory --duration 20   # smoke test
+```
+Deploy to the server (user-run or user-approved): `./deploy/finish_setup.sh` (code + recorder), `./deploy/start_shadow.sh`
+(code + shadow service, resumes the existing log). Both need a valid `aws login`.
+
+## Working style the user likes
+Run things yourself and read the output; explain *why* in plain language before building; give exact copy-paste commands in
+separate code blocks when the user must act; keep replies concrete. The user is newer to AWS/CLI and learning quant
+research; they asked for the honest picture, including mistakes — own them quickly (see DEV-01).
