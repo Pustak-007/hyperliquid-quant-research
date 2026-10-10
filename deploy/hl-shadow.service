@@ -1,0 +1,16 @@
+[Unit]
+Description=Hyperliquid spot-perp carry shadow trader (pre-registered, paper only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/stat-arb-claude
+ExecStart=/home/ubuntu/stat-arb-claude/deploy/run_carry_shadow.sh
+Restart=always
+RestartSec=10
+StandardOutput=append:/home/ubuntu/shadow.log
+StandardError=append:/home/ubuntu/shadow.log
+
+[Install]
+WantedBy=multi-user.target

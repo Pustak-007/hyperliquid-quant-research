@@ -1,0 +1,16 @@
+[Unit]
+Description=Hyperliquid L2 + trades recorder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/stat-arb-claude
+ExecStart=/home/ubuntu/stat-arb-claude/.venv/bin/python -u scripts/record_l2.py --top 30 --extra @142 @151 @107 @156
+Restart=always
+RestartSec=5
+StandardOutput=append:/home/ubuntu/recorder.log
+StandardError=append:/home/ubuntu/recorder.log
+
+[Install]
+WantedBy=multi-user.target
