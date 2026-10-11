@@ -23,6 +23,12 @@ timestamps).
 | 10-10 13:20 | Attempted post-00:05-UTC check: SSH failed, AWS session expired | Cause found 13:40: ProtonVPN tunnel changed the egress IP, which the SSH firewall rule doesn't allow. **Server status still unverified** — see HANDOFF.md |
 | 10-10 13:45 | `aws login` + `allow_my_ip.sh` by the user; server verified | Up 21 h, decision fired on time, pairs held, chain intact, S3 fresh (OPS-LOG) |
 | 10-10 | Handoff docs, git init, pushed to the public repo | this file |
+| 10-10 evening | Built `scripts/tearsheet.py` (S1–S5 scorer + kill checks, 2 tests); first run on 0.8 days of live log | S1/S3 fail only because entry costs are front-loaded; not meaningful yet |
+| 10-10 | HIP-3 / RWA perps survey, data pull (29 markets, ~208 days), sector correlations (research_log E-07) | Deep books, long enough history; funding varies widely; weekends quiet; fees for HIP-3 unverified |
+| 10-10 | Pre-registered + gate-tested HIP-3 sector-pair mean reversion (E-08) | **FAILED**: net −$56.6 / 199 d; gross ≈ +$5, costs ≈ $62. Not deployed |
+| 10-10 | Pre-registered + gate-tested HIP-3 funding-differential carry (E-09) | **FAILED**: net −$26.5, only 2 entries; price noise dominates. Not deployed |
+| 10-10 | Researched Theo Quant (firm behind the user's strategy screenshot): site read (E-10) | HK fund, ~19 CEX, $40M ADV, institutional setup; no returns/fees/signals public |
+| 10-11 | **Goal clarified by user: earn money / build a growing business, not just a record.** Strategy advice given: trading $500 will not be the business; options = freelance quant/data work, paid data/research product, tools, (later) managed money | See HANDOFF §0 |
 
 ## Findings in one table
 | Idea | Verdict | Why |
@@ -31,6 +37,8 @@ timestamps).
 | Hourly factor-residual reversal/momentum (25 coins, 6 mo) | No tradeable edge | Real but tiny (IC≈-0.02); costs 2.5–6.5 bps vs ≈1–1.5 bps edge per unit turnover |
 | Cross-sectional funding carry (market-neutral) | Not viable alone | Funding +5–7%/yr, price noise swamps it, flips between halves |
 | Spot-perp carry (BTC/ETH/HYPE) | **Under forward test** | Structural, persistent funding; small dollars; baseline + execution calibration |
+| HIP-3 sector-pair mean reversion (E-08) | Failed gate | Gross edge ≈ 0; taker costs swamp it |
+| HIP-3 funding-differential carry (E-09) | Failed gate | Residual price risk ≫ funding collected; 2 entries only |
 
 Total variants evaluated so far (all exploratory except the one pre-registered): ≈ 70. Keep the running count in
 `research/research_log.md`.

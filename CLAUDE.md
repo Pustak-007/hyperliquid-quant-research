@@ -5,6 +5,10 @@ A solo student quant (budget: at most ~$500, first live test $50) is researching
 strategies**. The real goal is not one clever strategy; it is an **honest, verifiable track record** (and possibly a
 business around the skill): pre-registered hypotheses, realistic costs, tamper-evident shadow trading, documented failures.
 
+**Update 2026-10-11:** the user says the goal is *money itself — a growing business*. Trading $500 will not deliver that (see HANDOFF §0 and
+research_log E-07–E-10). Steer work toward business-building assets (freelance quant/data work, a public analytics/data product, tools, the verified
+record) and be blunt about economics. Not licensed to give personalised investment advice.
+
 ## Read in this order (≈10 min)
 1. `HANDOFF.md` — the baton: current state, what is running, what to do next, what you need from the user.
 2. `PROGRESS.md` — chronological record of everything done, results, repo map, known issues.

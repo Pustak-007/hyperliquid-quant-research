@@ -82,3 +82,17 @@ than 30 s (`stale_books`), logs every feed drop (`feed_error`), and warns when a
 - Assuming spot balances can collateralise the perp (unverified).
 - Forgetting the instance's public IP changes on stop/start, and that the SSH allow-list is tied to the user's IP. **A VPN changes that IP**, so SSH silently fails while a VPN is on (this is exactly what happened on 2026-10-10).
 - Reading the recorder's 5.4 s snapshot cadence as a bug (it's the exchange's public feed).
+
+## 5. Why firms like Theo Quant can profit when our backtests did not (2026-10-11)
+- Their public site (theoquant.ai) lists three market-neutral strategies: stat-arb, cross-exchange arbitrage, RWA perps (listed stocks at a broker vs
+  equity-linked perps). It publishes no returns, fees, assets or signals; performance is only for verified qualified investors.
+- Our four tested ideas (crypto reversal, crypto funding carry, HIP-3 pairs, HIP-3 funding differences) all died on cost or noise. The gap to a fund is mostly:
+  fee tiers/rebates and maker execution, speed, breadth (hundreds of instruments), proprietary data, capital that makes a 1–2% edge worth running, and prime-broker routing.
+  We can't copy those. That is not proof the ideas are dead for them; it is proof the naive retail version doesn't pay.
+- Economics at our size: even 15%/yr on $500 is $75. Capital, not the model, is the ceiling. So the business route is the skill and verified record
+  (freelance quant/data work, data products, tools), and only later (if ever) managing others' money, which needs licences, custodians, auditors.
+- Venue is our choice (Hyperliquid), not theirs; they use ~19 centralized exchanges. Binance/Bybit block the user's VPN exit; OKX works.
+
+## 6. Why a pre-registration is locked (explained to the user 2026-10-10)
+If rules can be edited after seeing results, any pattern can be made to look good (fitting to noise). Locking (hash in registry.jsonl) forces judging a
+strategy by rules fixed in advance. New idea = new pre-registration; mistakes = disclosed deviations (DEV-01), never silent edits.
