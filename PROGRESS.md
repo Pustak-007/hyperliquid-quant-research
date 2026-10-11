@@ -22,7 +22,7 @@ timestamps).
 | 10-10 | Fixed DEV-01 bug; deployed via `session_resume`; added shadow-log S3 backup | `armed_day` present in live decision records (fixed code running) |
 | 10-10 13:20 | Attempted post-00:05-UTC check: SSH failed, AWS session expired | Cause found 13:40: ProtonVPN tunnel changed the egress IP, which the SSH firewall rule doesn't allow. **Server status still unverified** — see HANDOFF.md |
 | 10-10 13:45 | `aws login` + `allow_my_ip.sh` by the user; server verified | Up 21 h, decision fired on time, pairs held, chain intact, S3 fresh (OPS-LOG) |
-| 10-10 | Handoff docs, git init, pushed to the public repo | this file |
+| 10-10 | Handoff docs, git init, pushed to the GitHub repo (private) | this file |
 | 10-10 evening | Built `scripts/tearsheet.py` (S1–S5 scorer + kill checks, 2 tests); first run on 0.8 days of live log | S1/S3 fail only because entry costs are front-loaded; not meaningful yet |
 | 10-10 | HIP-3 / RWA perps survey, data pull (29 markets, ~208 days), sector correlations (research_log E-07) | Deep books, long enough history; funding varies widely; weekends quiet; fees for HIP-3 unverified |
 | 10-10 | Pre-registered + gate-tested HIP-3 sector-pair mean reversion (E-08) | **FAILED**: net −$56.6 / 199 d; gross ≈ +$5, costs ≈ $62. Not deployed |

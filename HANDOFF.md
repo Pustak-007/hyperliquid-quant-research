@@ -19,7 +19,7 @@ small-edge strategy trials; more research should serve the business (assets, evi
 | Order-book recorder | Running on EC2 since 2026-10-10; 17 perps + 4 spot pairs; ~1 snapshot / 5.4 s per market (exchange feed limit) | `~/recorder.log` on the box |
 | Backups | Hourly cron syncs `data/l2`, `data/hist`, `data/shadow` to a private S3 bucket (shadow sync added 2026-10-10) | `.env.local` for bucket |
 | Tests | 29 passing (`tests/test_core.py`) | run them |
-| Git | Initialised 2026-10-10; pushed to the **public** remote; keep committing + pushing (CLAUDE.md) | `git log`, `git status -sb` |
+| Git | Initialised 2026-10-10; pushed to the **private** GitHub remote; keep committing + pushing (CLAUDE.md) | `git log`, `git status -sb` |
 
 **Server verified 2026-10-10 13:45 UTC** (after the user ran `aws login` and `scripts/allow_my_ip.sh`): up ~21 h, load ~0, memory
 560/1905 MB used; `hl-shadow` and `hl-recorder` active; chain intact; the 2026-10-10 00:05 UTC decision fired on time (1.8 s) and the three
@@ -76,7 +76,7 @@ perp-margin top-up logic if the strategy ever goes live; consider moving to a no
 
 ## 4. What you need from the user (ask, don't assume)
 - `aws login` whenever a session has expired (they do it in the browser).
-- Their go-ahead before: pushing to the public GitHub repo, any real-money step, resizing/stopping the instance, any change
+- Their go-ahead before: pushing to the GitHub repo (it is private; standing permission to push already given), any real-money step, resizing/stopping the instance, any change
   to the live shadow service.
 - Decisions only they can make: when to start the $50 live phase (only after the shadow period passes S1–S5), whether to keep
   paying attention to AWS credits vs. downsizing, which research idea to pre-register next.

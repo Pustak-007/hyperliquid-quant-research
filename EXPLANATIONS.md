@@ -73,7 +73,7 @@ than 30 s (`stale_books`), logs every feed drop (`feed_error`), and warns when a
 | 8-week forward minimum | Entry+exit costs ≈ 26 bps ≈ 12 days of funding; ~56 daily points for weak statistics |
 | Equal *units* of spot and perp | Exact price neutrality; equal dollars would leave a small delta from the basis |
 | Perp isolated-margin model at 2x | Simple, conservative liquidation monitor (+43–48% rally needed) |
-| Public repo for hashes/docs | External timestamps strengthen the record — but never push secrets or machine identifiers |
+| Pushing hashes/docs to GitHub (private repo) | An external timestamp strengthens the record (GitHub holds the commit time), though outsiders can only verify it if given access — but never push secrets or machine identifiers |
 | Server: t3.small, one box for recorder + shadow | Cheap, covered by credits; revisit if memory is tight |
 
 ## 8. Things that are easy to get wrong

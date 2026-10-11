@@ -10,7 +10,7 @@ research_log E-07–E-10). Steer work toward business-building assets (freelance
 record) and be blunt about economics. Not licensed to give personalised investment advice.
 
 **Capture what you learn about the user as it happens (user request, 2026-10-11).** Goals, preferences, constraints and decisions that come up in chat go into the
-gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs there is in that file) and memory — not only the research notes. Keep personal details out of this public repo.
+gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs there is in that file) and memory — not only the research notes. Keep personal details out of the tracked files (the repo is private, but keep it clean in case it is ever shared or made public).
 
 ## Read in this order (≈10 min)
 1. `HANDOFF.md` — the baton: current state, what is running, what to do next, what you need from the user.
@@ -41,7 +41,7 @@ gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs th
 - End every commit message with the co-author trailer your session instructions give you.
 - **Never commit** `data/`, `.venv/`, `.env.local`, `OPS_LOCAL.md`, keys, account ids, IP addresses, bucket names. Machine
   specifics live in the gitignored `.env.local` (template: `.env.local.example`).
-- Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PUBLIC**.
+- Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PRIVATE** (user confirmed 2026-10-11; an unauthenticated request returns 404). Still keep secrets/personal data out of tracked files: access can change, and the scan before each push stays mandatory. Note a private repo's commit timestamps are only checkable by people the user grants access to; if the track record is to be shown to others, anchor the registry head hash somewhere shareable (or make the repo/public mirror available then).
 - **Push it yourself.** Standing instruction from the user (2026-10-10: "don't ask me to push, you push it yourself"): after you
   commit, `git push origin main` without asking. Before each push re-check that nothing secret/personal is in what you're
   pushing (`git grep` for keys, account ids, IPs; `.env.local`/`data/` must stay untracked). If a push needs credentials you
