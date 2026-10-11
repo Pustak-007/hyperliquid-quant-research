@@ -9,6 +9,9 @@ business around the skill): pre-registered hypotheses, realistic costs, tamper-e
 research_log E-07–E-10). Steer work toward business-building assets (freelance quant/data work, a public analytics/data product, tools, the verified
 record) and be blunt about economics. Not licensed to give personalised investment advice.
 
+**Capture what you learn about the user as it happens (user request, 2026-10-11).** Goals, preferences, constraints and decisions that come up in chat go into the
+gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs there is in that file) and memory — not only the research notes. Keep personal details out of this public repo.
+
 ## Read in this order (≈10 min)
 1. `HANDOFF.md` — the baton: current state, what is running, what to do next, what you need from the user.
 2. `PROGRESS.md` — chronological record of everything done, results, repo map, known issues.
