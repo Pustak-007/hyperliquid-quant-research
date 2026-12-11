@@ -11,6 +11,13 @@ The owner's goal is to build this into a business, not only a research record (p
 personalised investment advice. Still needed from the user: hours per week, whether to start with a product or a service offer, jurisdiction constraints. Do NOT keep adding
 small-edge strategy trials; more research should serve the business (assets, evidence, write-ups) or a genuinely different idea.
 
+## 0c. Outcome of 2026-12-11 recovery (READ THIS)
+- The carry forward run crashed 2026-10-21 and crash-looped (DNS failure at start-up) until the account closed: **only 11.5 days of data; pre-registration
+  INCOMPLETE** (research_log DEV-02). Log recovered intact to data/recovery/disk_shadow.tgz. Recovery cost: a few cents of EC2 time.
+- AWS now: paid plan, $5/month budget alert to the owner's email. Deleted: hl-recorder instance + disk, temporary instances. **Still existing (owner to decide):**
+  `stat-arb-bot` t3.micro (stopped; 8 GB disk, about $0.77/month; the owner's pre-project bot) and the S3 bucket (~3.4 GB of L2 + history, about $0.09/month).
+- Nothing is running anymore. Any future forward test needs start-up retries, an external health check with alerts, and a new pre-registration.
+
 ## 0b. Session 2026-12-11 (after a ~2-month gap)
 - Created private repo `Pustak-007/hyperliquid-quant-research` (remote `showcase`) via the user's Edge browser (Claude in Chrome extension works in Edge), rewrote README.md as a showcase, pushed to both remotes.
 - **Server NOT checked**: SSH reset (VPN exit IP changed) and `aws login` expired. The carry forward run passed its 8-week minimum ~2026-12-04; next step is user `aws login` + `./scripts/allow_my_ip.sh`, then check_server.sh, pull the log, run tearsheet.py, and update the README results row (currently "Running; final scoring pending").

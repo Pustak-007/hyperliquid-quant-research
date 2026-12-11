@@ -35,8 +35,9 @@ backtester, a paper-trading engine that walks the real order book, and an AWS de
 About 73 configurations have been evaluated in total, and all of them are counted in [`research/research_log.md`](research/research_log.md).
 That count is what lets a reader judge whether any "significant" result is just luck.
 
-> **The honest headline:** at retail costs, small statistical edges keep dying on fees and slippage. The one idea still alive is a
-> structural yield (funding carry), and it's worth roughly **$20–40 a year on $500**. The value here is the process, not the P&L.
+> **The honest headline:** at retail costs, small statistical edges keep dying on fees and slippage. The one structural idea
+> (funding carry, worth roughly **$20–40 a year on $500**) earned funding at about the expected rate in its live paper run, but that run
+> crashed after 11.5 days and went unnoticed, so it is recorded as incomplete instead of being quietly re-run. The value here is the process, not the P&L.
 
 ## How it works
 
@@ -99,7 +100,8 @@ New idea? `scripts/prereg.py new <slug>` → fill every section → `lock` → *
 - **A significant statistic is not an economic edge.** The hourly reversal was statistically real and still lost money after costs.
 - **Costs decide everything at small size.** A signal that pays a fund with rebates and maker execution loses at retail taker fees.
 - **Hedges must be exact.** "Similar" stocks (correlation 0.7–0.8) leave enough residual noise to bury a funding edge.
-- **Test the start-up path, not just steady state.** The live run's first deviation came from a restart case no test covered.
+- **Test the start-up path, not just steady state.** Both live-run deviations (DEV-01, DEV-02) came from start-up code.
+- **An unmonitored experiment is an unfinished experiment.** Automated health checks and alerts belong in version one.
 - **Rank weights, not z-weights.** Extreme movers trend; z-scores hand them the most capital.
 
 ## Further reading
