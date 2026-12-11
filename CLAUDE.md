@@ -42,6 +42,7 @@ gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs th
 - **Never commit** `data/`, `.venv/`, `.env.local`, `OPS_LOCAL.md`, keys, account ids, IP addresses, bucket names. Machine
   specifics live in the gitignored `.env.local` (template: `.env.local.example`).
 - Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PRIVATE** (user confirmed 2026-10-11; an unauthenticated request returns 404). Still keep secrets/personal data out of tracked files: access can change, and the scan before each push stays mandatory. Note a private repo's commit timestamps are only checkable by people the user grants access to; if the track record is to be shown to others, anchor the registry head hash somewhere shareable (or make the repo/public mirror available then).
+- **Second remote `showcase`** = `https://github.com/Pustak-007/hyperliquid-quant-research` (created 2026-12-11 by Claude via the user's browser, **private**, with a showcase README). Push to BOTH: `git push origin main && git push showcase main`. Making it public is the user's decision (not yet given).
 - **Push it yourself.** Standing instruction from the user (2026-10-10: "don't ask me to push, you push it yourself"): after you
   commit, `git push origin main` without asking. Before each push re-check that nothing secret/personal is in what you're
   pushing (`git grep` for keys, account ids, IPs; `.env.local`/`data/` must stay untracked). If a push needs credentials you

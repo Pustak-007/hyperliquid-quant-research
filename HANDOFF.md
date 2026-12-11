@@ -11,6 +11,11 @@ The user's stated goal is **frankly money: a growing business**, not only a rese
 personalised investment advice. Still needed from the user: hours per week, whether to start with a product or a service offer, jurisdiction constraints. Do NOT keep adding
 small-edge strategy trials; more research should serve the business (assets, evidence, write-ups) or a genuinely different idea.
 
+## 0b. Session 2026-12-11 (after a ~2-month gap)
+- Created private repo `Pustak-007/hyperliquid-quant-research` (remote `showcase`) via the user's Edge browser (Claude in Chrome extension works in Edge), rewrote README.md as a showcase, pushed to both remotes.
+- **Server NOT checked**: SSH reset (VPN exit IP changed) and `aws login` expired. The carry forward run passed its 8-week minimum ~2026-12-04; next step is user `aws login` + `./scripts/allow_my_ip.sh`, then check_server.sh, pull the log, run tearsheet.py, and update the README results row (currently "Running; final scoring pending").
+- User asked for a resume summary of the project (given in chat; they're having another AI design the resume).
+
 ## 1. State at handoff (be precise; verify before trusting)
 | Thing | State | Evidence / where to look |
 |---|---|---|
