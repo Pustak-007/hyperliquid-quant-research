@@ -38,11 +38,11 @@ gitignored `OPS_LOCAL.md` (read it first if present; template of what belongs th
 
 ## Git workflow (the user asked for this)
 - Commit after each logical change with a message that says **what** changed and **why** (not just "update").
-- End every commit message with the co-author trailer your session instructions give you.
+- **No AI co-author trailer.** The owner asked (2026-12-11) that commits show only them: no `Co-Authored-By` line. Author is `Pustak <pustakpoudel@gmail.com>` (set in the repo's git config).
 - **Never commit** `data/`, `.venv/`, `.env.local`, `OPS_LOCAL.md`, keys, account ids, IP addresses, bucket names. Machine
   specifics live in the gitignored `.env.local` (template: `.env.local.example`).
 - Remote: `https://github.com/Pustak-007/Quant-Strats.git` — **PRIVATE** (user confirmed 2026-10-11; an unauthenticated request returns 404). Still keep secrets/personal data out of tracked files: access can change, and the scan before each push stays mandatory. Note a private repo's commit timestamps are only checkable by people the user grants access to; if the track record is to be shown to others, anchor the registry head hash somewhere shareable (or make the repo/public mirror available then).
-- **Second remote `showcase`** = `https://github.com/Pustak-007/hyperliquid-quant-research` (created 2026-12-11 by Claude via the user's browser, **private**, with a showcase README). Push to BOTH: `git push origin main && git push showcase main`. Making it public is the user's decision (not yet given).
+- **Second remote `showcase`** = `https://github.com/Pustak-007/hyperliquid-quant-research` (created 2026-12-11 by Claude via the user's browser, **private**, with a showcase README). Push to BOTH: `git push origin main && git push showcase main`. Made **public** 2026-12-11 at the owner's request. History was rewritten that day (author email, no co-author lines; backup bundle in data/backups/).
 - **Push it yourself.** Standing instruction from the user (2026-10-10: "don't ask me to push, you push it yourself"): after you
   commit, `git push origin main` without asking. Before each push re-check that nothing secret/personal is in what you're
   pushing (`git grep` for keys, account ids, IPs; `.env.local`/`data/` must stay untracked). If a push needs credentials you
