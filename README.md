@@ -28,7 +28,7 @@ backtester, a paper-trading engine that walks the real order book, and an AWS de
 | E-01 | BTC-beta pair-trading daemon | Code review | ❌ Rejected: not actually market-neutral, no costs, stale models |
 | E-02/03 | Hourly residual reversal (25 liquid perps) | Signal scan + rank-weighted portfolio, bootstrap nulls | ❌ Real but tiny: ~1–1.5 bps edge vs 2.5–6.5 bps costs |
 | E-04 | Cross-sectional funding carry | 9 configs vs circular-shift null | ❌ Funding persistent (IC ≈ 0.6), but price noise swamps it |
-| **E-06** | **Spot–perp cash-and-carry (BTC, ETH, HYPE)** | **Locked pre-registration → live paper run on AWS from 2026-10-09 (≥ 8 weeks required)** | ⏳ **Running; final S1–S5 scoring pending** |
+| **E-06** | **Spot–perp cash-and-carry (BTC, ETH, HYPE)** | **Locked pre-registration → live paper run on AWS from 2026-10-09 (≥ 8 weeks required)** | ⚠️ **Incomplete: crashed after 11.5 days (unmonitored), +0.04% net. Disclosed as [DEV-02](research/research_log.md)** |
 | E-08 | Stock-perp sector pairs (MU/SNDK, AMD/INTC, COIN/CRCL) | Locked pre-registration → one historical gate run | ❌ Gross edge ≈ $0; 206 round trips of costs sank it |
 | E-09 | Stock-perp funding-differential carry | Locked pre-registration → one historical gate run | ❌ Residual price risk ≫ funding collected |
 

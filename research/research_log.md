@@ -119,6 +119,31 @@ universe rebuild strands open positions, fills at mid with no slippage.
 - NOT stated anywhere we could read: returns, AUM, fees, risk limits, leverage, signals, cost assumptions (performance only on request to verified investors). Their process article says: hypothesis -> statistical confirmation -> isolate/capture -> execution model must be profitable after all costs; same logic as our pre-registration.
 - Takeaways for us: (1) venues are mostly CEX with prime-broker routing, i.e. institutional fee tiers we cannot get; (2) the RWA leg is a broker-vs-perp trade (needs brokerage; we can't do it paper-only); (3) ~$40M/day volume implies costs and capacity are their world, not ours; (4) their strategies are venue-agnostic; Hyperliquid is only our choice.
 
+## OPS-LOG addendum 2026-12-11
+- AWS account closed 2026-12-10 (free-plan credits used up); upgraded to paid by the owner, $5 budget alert set, data recovered without booting the old
+  instance (its disk was mounted read-only on a temporary instance whose start-up script uploaded the files through a short-lived link; SSH from the
+  owner's network was being reset). Recorder instance, disk and temporary instance deleted. Remaining: the owner's older `stat-arb-bot` instance (stopped) and the
+  S3 bucket (~3.4 GB of L2 data); owner to decide.
+
+## DEV-02  Protocol deviation: the forward run stopped after 11.5 days and was never restarted  (found 2026-12-11)
+- What happened: `hl-shadow` crashed at about 2026-10-21 06:57 UTC (last record seq 513252, head 8407de1b1425). Every systemd restart then failed at start-up
+  with `NameResolutionError` for api.hyperliquid.xyz (the exchange-metadata call in the start-up path has no retry), so the service crash-looped
+  (~112,000 restarts) until AWS stopped the instance on 2026-12-09, when the account closed because the free-plan credits ran out. The L2 recorder kept
+  running until 2026-11-26. Root cause of the persistent DNS failure: not determined (the earlier journal was not examined).
+- Why it went unnoticed: no automated health check or alert existed, and no manual check was done between 2026-10-11 and 2026-12-11. HANDOFF had
+  marked monitoring as the P0 priority; it was not built. That is the real failure.
+- Evidence state: the disk copy and the S3 copy are identical (same head hash); the chain verifies; the crash loop wrote no records. Copy kept at
+  data/recovery/disk_shadow.tgz (gitignored). The AWS resources were deleted after recovery.
+- Consequence under the pre-registration: the minimum forward period (8 continuous weeks) was NOT met, so **PR-20261010-spot-perp-carry is
+  INCOMPLETE: it neither passes nor fails.** It cannot graduate to live trading. A new run would need a new pre-registration (or an explicit restart
+  rule), plus monitoring and start-up retries.
+- Descriptive tearsheet of the 11.5 days (not a valid evaluation): equity $500.21 (+0.04%, +1.3% annualized on $500); gross funding $0.74;
+  fees $0.38 + slippage $0.08 = 62% of funding (entry costs still being amortized); max drawdown 0.14%; median slippage 1.13 bps/leg;
+  bootstrap 80% interval [0.03, 1.52] bps/day; 141 feed_error and 3 stale_books records; no gaps > 6 h inside the 11.5 days.
+  Read: funding accrued at roughly 4.7%/yr on $500 gross before costs, in line with the pre-registered expectation, but the sample is far too short to conclude anything.
+- Lessons: (1) a forward test without automated monitoring is not a forward test; (2) start-up paths need retries for network calls (DEV-01 was also a start-up bug);
+  (3) cloud credits need a billing alert and a burn-rate estimate.
+
 ## DEV-01  Protocol deviation: first entry occurred at session start, not at a 00:05 UTC  (2026-10-09 ~18:08 UTC)
 - What happened: the forward session started 2026-10-09 18:07:53 UTC (data/shadow/20261009-180753-spot_perp_carry.jsonl) and
   entered all three hedged pairs immediately. PR-20261010-spot-perp-carry specifies decisions at 00:05 UTC.
