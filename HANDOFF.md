@@ -4,7 +4,7 @@ Written 2026-10-10 ≈13:30 UTC by the Claude instance that built everything so 
 Update this file at the end of every working session: *state → what changed → what's next → what you need from the user*.
 
 ## 0. The user's goal (updated 2026-10-11) — read before choosing work
-The user's stated goal is **frankly money: a growing business**, not only a research record. Honest read given to them: trading $500 will not be the business
+The owner's goal is to build this into a business, not only a research record (personal details: OPS_LOCAL.md, gitignored). Honest read given to them: trading $500 will not be the business
 (four tested ideas failed costs; carry projects ~$25–40/yr). Routes discussed: (1) freelance quant/data work (user is open to contacting individuals),
 (2) a paid data/research product (e.g. a public HIP-3/funding analytics page built from `data/hip3` and the scorer), (3) tools (tamper-evident paper trading, backtest harness),
 (4) managed money later (needs record + licences; HK SFC rules — check). Keep the carry run as the free credential. Selling signals/advice may be regulated: say so, don't give

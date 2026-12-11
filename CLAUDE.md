@@ -5,7 +5,7 @@ A solo student quant (budget: at most ~$500, first live test $50) is researching
 strategies**. The real goal is not one clever strategy; it is an **honest, verifiable track record** (and possibly a
 business around the skill): pre-registered hypotheses, realistic costs, tamper-evident shadow trading, documented failures.
 
-**Update 2026-10-11:** the user says the goal is *money itself — a growing business*. Trading $500 will not deliver that (see HANDOFF §0 and
+**Update 2026-10-11:** the owner's goal is a growing business around this skill. Trading $500 will not deliver that (see HANDOFF §0 and
 research_log E-07–E-10). Steer work toward business-building assets (freelance quant/data work, a public analytics/data product, tools, the verified
 record) and be blunt about economics. Not licensed to give personalised investment advice.
 
