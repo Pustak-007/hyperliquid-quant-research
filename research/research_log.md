@@ -124,6 +124,8 @@ universe rebuild strands open positions, fills at mid with no slippage.
   instance (its disk was mounted read-only on a temporary instance whose start-up script uploaded the files through a short-lived link; SSH from the
   owner's network was being reset). Recorder instance, disk and temporary instance deleted. Remaining: the owner's older `stat-arb-bot` instance (stopped) and the
   S3 bucket (~3.4 GB of L2 data); owner to decide.
+- Later 2026-12-11: all S3 data downloaded to the Mac and verified (26,902 files, byte-identical); then every AWS resource deleted (account at $0/month,
+  budget alert kept). L2 data 2026-10-10 to 2026-11-26 is preserved locally for the parked maker-execution idea.
 
 ## DEV-02  Protocol deviation: the forward run stopped after 11.5 days and was never restarted  (found 2026-12-11)
 - What happened: `hl-shadow` crashed at about 2026-10-21 06:57 UTC (last record seq 513252, head 8407de1b1425). Every systemd restart then failed at start-up

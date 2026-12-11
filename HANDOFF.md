@@ -11,10 +11,19 @@ The owner's goal is to build this into a business, not only a research record (p
 personalised investment advice. Still needed from the user: hours per week, whether to start with a product or a service offer, jurisdiction constraints. Do NOT keep adding
 small-edge strategy trials; more research should serve the business (assets, evidence, write-ups) or a genuinely different idea.
 
+## 0d. AWS is EMPTY ($0/month) since 2026-12-11 — read before any server work
+- Deleted at the owner's request: the old `stat-arb-bot` instance + disk, the S3 bucket, all instances/volumes. All-region scan: no instances, volumes,
+  IPs, snapshots or buckets. Kept (free): the `cap-5usd` budget alert (emails the owner at $2 and $5), IAM role, key pair, security group.
+  The account is pay-as-you-go: anything started later is billed.
+- **The only copies of the data are on the owner's Mac (gitignored):** `data/s3_archive/` (L2 order books 2026-10-10 to 2026-11-26 + history pulls;
+  26,902 files, 3,275,151,624 bytes, verified identical to S3) and `data/recovery/disk_shadow.tgz` (the carry forward log, 513,253 records, chain OK).
+  Suggest the owner back these up off the Mac.
+- `scripts/check_server.sh`, `deploy/*` and the `.env.local` host/bucket values now point at deleted resources.
+
 ## 0c. Outcome of 2026-12-11 recovery (READ THIS)
 - The carry forward run crashed 2026-10-21 and crash-looped (DNS failure at start-up) until the account closed: **only 11.5 days of data; pre-registration
   INCOMPLETE** (research_log DEV-02). Log recovered intact to data/recovery/disk_shadow.tgz. Recovery cost: a few cents of EC2 time.
-- AWS now: paid plan, $5/month budget alert to the owner's email. Deleted: hl-recorder instance + disk, temporary instances. **Still existing (owner to decide):**
+- AWS now: paid plan, $5/month budget alert to the owner's email. Deleted: hl-recorder instance + disk, temporary instances. **Formerly remaining, now deleted (see 0d):**
   `stat-arb-bot` t3.micro (stopped; 8 GB disk, about $0.77/month; the owner's pre-project bot) and the S3 bucket (~3.4 GB of L2 + history, about $0.09/month).
 - Nothing is running anymore. Any future forward test needs start-up retries, an external health check with alerts, and a new pre-registration.
 

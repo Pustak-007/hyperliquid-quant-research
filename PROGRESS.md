@@ -28,6 +28,7 @@ timestamps).
 | 10-10 | Pre-registered + gate-tested HIP-3 sector-pair mean reversion (E-08) | **FAILED**: net −$56.6 / 199 d; gross ≈ +$5, costs ≈ $62. Not deployed |
 | 10-10 | Pre-registered + gate-tested HIP-3 funding-differential carry (E-09) | **FAILED**: net −$26.5, only 2 entries; price noise dominates. Not deployed |
 | 10-10 | Researched Theo Quant (firm behind the user's strategy screenshot): site read (E-10) | HK fund, ~19 CEX, $40M ADV, institutional setup; no returns/fees/signals public |
+| 12-11 | Downloaded all S3 data to the Mac (verified byte-for-byte), then deleted every AWS resource | AWS at $0/month; data only on the Mac (`data/s3_archive`, `data/recovery`) |
 | 12-11 | Showcase repo made public (history rewritten: owner-only authorship); AWS account found closed (credits used up), upgraded, data recovered; carry run had crashed 10-21 | Pre-registration incomplete (DEV-02); resources deleted except the owner's old bot + S3 |
 | 10-11 | **Goal clarified: build a business around the skill, not just a record.** Strategy advice given: trading $500 will not be the business; options = freelance quant/data work, paid data/research product, tools, (later) managed money | See HANDOFF §0 |
 
